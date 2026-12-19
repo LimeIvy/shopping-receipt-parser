@@ -1,0 +1,40 @@
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+.vite/
+.cache/
+.npm-cache/
+playwright-report/
+test-results/
+*.tgz
+*.zip
+*.log
+*.tsbuildinfo
+
+# Local OCR models and evaluation data
+*.onnx
+*.onnx_data
+*.wasm
+*.safetensors
+data/
+datasets/
+images/
+receipts/
+results/
+
+# Local settings and credentials
+.env
+.env.*
+.npmrc
+*.local
+.codex/
+.agents/
+.aws/
+.vscode/
+.idea/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

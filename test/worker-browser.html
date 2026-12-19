@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<meta charset="utf-8">
+<title>OCR browser interoperability</title>
+<pre id="status">Loading…</pre>
+<script type="module">
+import {createReceiptParser} from '../src/index.js';
+const query = new URLSearchParams(location.search);
+window.ocrValidation = {done:false,error:null,results:[]};
+const parser=createReceiptParser({executionProvider:query.get('provider')??'auto',worker:query.get('worker')==='true',wasmPaths:new URL('/node_modules/onnxruntime-web/dist/',location.href).href,onProgress:m=>document.querySelector('#status').textContent=m});
+try {
+ let image;
+ if(query.has('image')){
+  const response=await fetch('/images/'+encodeURIComponent(query.get('image')));
+  if(!response.ok)throw Error(`Fixture HTTP ${response.status}`);
+  image=await response.blob();
+ }else{
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
+  const context=canvas.getContext('2d');context.fillStyle='white';context.fillRect(0,0,640,480);
+  context.font='40px monospace';context.fillStyle='black';
+  ['SAMPLE SHOP','2026/12/19','Milk    198','TOTAL   198'].forEach((line,index)=>context.fillText(line,40,70+index*80));
+  image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ }
+ const result=await parser.parseDetailed(image);
+ window.ocrValidation.results.push({blocks:result.blocks.length});
+} catch(error){window.ocrValidation.error=String(error);}
+finally {try{await parser.dispose();}catch(error){window.ocrValidation.error??=String(error);}window.ocrValidation.done=true;}
+</script>
+

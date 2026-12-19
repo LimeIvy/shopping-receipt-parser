@@ -1,0 +1,165 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Shopping Receipt Parser</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fafafa;
+      background: #09090b;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    main { width: min(720px, calc(100% - 32px)); margin: 0 auto; padding: 64px 0; }
+    h1 { margin: 0 0 28px; font-size: clamp(24px, 4vw, 30px); font-weight: 650; letter-spacing: -0.045em; }
+    .card { border: 1px solid #27272a; border-radius: 12px; padding: 24px; background: #0c0c0e; }
+    .card + .card { margin-top: 16px; }
+    .field { display: grid; gap: 8px; }
+    .field label, .heading { font-size: 14px; font-weight: 550; }
+    input, select, button { font: inherit; font-size: 14px; min-height: 40px; border-radius: 7px; }
+    input, select { width: 100%; border: 1px solid #3f3f46; background: #18181b; color: #fafafa; }
+    input[type=file] { padding: 5px; color: #a1a1aa; }
+    input[type=file]::file-selector-button {
+      margin-right: 10px; padding: 6px 11px; border: 0; border-radius: 4px;
+      font: inherit; font-weight: 600; background: #3f3f46; color: #fafafa; cursor: pointer;
+    }
+    select { padding: 0 11px; }
+    button { border: 1px solid transparent; padding: 0 16px; font-weight: 600; cursor: pointer; }
+    .primary { background: #fafafa; color: #18181b; }
+    .primary:hover:not(:disabled) { background: #d4d4d8; }
+    .secondary { background: #18181b; border-color: #3f3f46; color: #fafafa; }
+    .secondary:hover:not(:disabled) { background: #27272a; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 3px; }
+    .actions { display: flex; align-items: end; gap: 12px; margin-top: 20px; }
+    .format { flex: 1; max-width: 170px; }
+    .status { margin: 14px 0 0; min-height: 20px; color: #a1a1aa; font-size: 13px; line-height: 20px; }
+    .status:empty { display: none; }
+    .status.error { color: #fca5a5; }
+    .result-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .heading { margin: 0; }
+    pre {
+      margin: 0; min-height: 220px; max-height: 520px; overflow: auto;
+      border: 1px solid #27272a; border-radius: 8px; padding: 16px;
+      background: #09090b; color: #e4e4e7;
+      font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    pre:empty::before { content: "No results yet."; color: #71717a; }
+    @media (max-width: 480px) {
+      main { padding-top: 32px; }
+      .card { padding: 16px; }
+      .actions { align-items: stretch; flex-direction: column; }
+      .format { max-width: none; }
+      .actions button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Shopping Receipt Parser</h1>
+    <section class="card" aria-label="Receipt input">
+      <div class="field">
+        <label for="image">Receipt image</label>
+        <input id="image" type="file" accept="image/*">
+      </div>
+      <div class="actions">
+        <div class="field format">
+          <label for="format">Output format</label>
+          <select id="format"><option value="json">JSON</option><option value="csv">CSV</option></select>
+        </div>
+        <button id="run" class="primary" disabled>Analyze</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="result-heading">
+      <div class="result-header">
+        <h2 id="result-heading" class="heading">Result</h2>
+        <button id="save" class="secondary" disabled>Download</button>
+      </div>
+      <pre id="output" aria-label="Parsed receipt"></pre>
+    </section>
+  </main>
+  <script type="module">
+    import { createReceiptParser, toCSV } from '../src/index.js';
+
+    const byId = id => document.getElementById(id);
+    const image = byId('image');
+    const format = byId('format');
+    const run = byId('run');
+    const save = byId('save');
+    const status = byId('status');
+    const output = byId('output');
+
+    function setStatus(message = '', error = false) {
+      status.textContent = message;
+      status.classList.toggle('error', error);
+    }
+
+    const parser = createReceiptParser({
+      wasmPaths: new URL('/node_modules/onnxruntime-web/dist/', location.href).href,
+      onProgress: () => setStatus('Analyzing…'),
+      onDownloadProgress: ({ loaded, total }) => {
+        const percent = total ? ' ' + Math.min(100, Math.round(loaded / total * 100)) + '%' : '';
+        setStatus('Downloading model…' + percent);
+      }
+    });
+
+    let receipt = null;
+    let busy = false;
+
+    function render() {
+      const csv = format.value === 'csv';
+      output.textContent = receipt ? (csv ? toCSV(receipt) : JSON.stringify(receipt, null, 2)) : '';
+      run.disabled = busy || !image.files.length;
+      save.disabled = busy || !receipt;
+      image.disabled = busy;
+      run.textContent = busy ? 'Analyzing…' : 'Analyze';
+    }
+
+    image.addEventListener('change', () => {
+      receipt = null;
+      setStatus();
+      render();
+    });
+    format.addEventListener('change', render);
+    run.addEventListener('click', async () => {
+      const file = image.files[0];
+      if (!file || busy) return;
+      busy = true;
+      receipt = null;
+      setStatus('Analyzing…');
+      render();
+      try {
+        receipt = await parser.parse(file);
+        setStatus();
+      } catch (error) {
+        console.error(error);
+        setStatus('Unable to analyze this image. Please try again.', true);
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+    save.addEventListener('click', () => {
+      if (!receipt || busy) return;
+      const csv = format.value === 'csv';
+      const blob = new Blob(
+        [csv ? toCSV(receipt, { bom: true }) : JSON.stringify(receipt, null, 2)],
+        { type: csv ? 'text/csv;charset=utf-8' : 'application/json' }
+      );
+      const link = document.createElement('a');
+      link.download = csv ? 'receipt.csv' : 'receipt.json';
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+    render();
+  </script>
+</body>
+</html>

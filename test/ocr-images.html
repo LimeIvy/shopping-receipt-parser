@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Local receipt OCR validation</title>
+<pre id="status">Loading…</pre>
+<script type="module">
+import { createReceiptParser } from '../src/index.js';
+
+const status = document.querySelector('#status');
+const query = new URLSearchParams(location.search);
+const limit = Number(query.get('limit') ?? 100);
+const results = [];
+window.ocrValidation = { results, done: false, error: null };
+const parser = createReceiptParser({
+  executionProvider: query.get('provider') ?? 'auto',
+  wasmPaths: new URL('../node_modules/onnxruntime-web/dist/', location.href).href,
+  onProgress: message => { status.textContent = `${results.length}/${limit}: ${message}`; }
+});
+try {
+  const listing = await fetch('/api/test-images');
+  if (!listing.ok) throw new Error(`Image directory HTTP ${listing.status}`);
+  const filenames = (await listing.json()).slice(0, limit);
+  if (!filenames.length) throw new Error('No images found');
+  await parser.ready();
+  for (const filename of filenames) {
+    const start = performance.now();
+    try {
+      const response = await fetch(`../images/${filename}`);
+      if (!response.ok) throw new Error(`Image HTTP ${response.status}`);
+      const detail = await parser.parseDetailed(await response.blob());
+      results.push({ filename, ms: Math.round(performance.now() - start), ...detail });
+    } catch (error) {
+      results.push({ filename, error: String(error) });
+    }
+  }
+} catch (error) {
+  window.ocrValidation.error = String(error);
+} finally {
+  try { await parser.dispose(); }
+  catch (error) { window.ocrValidation.error ??= String(error); }
+  window.ocrValidation.done = true;
+  status.textContent = JSON.stringify(window.ocrValidation, null, 2);
+}
+</script>
