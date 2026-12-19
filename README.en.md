@@ -1,9 +1,11 @@
-# shopping-receipt-parser
+# jp-shopping-receipt-parser
 
-[![npm version](https://img.shields.io/npm/v/shopping-receipt-parser)](https://www.npmjs.com/package/shopping-receipt-parser)
+[![npm version](https://img.shields.io/npm/v/jp-shopping-receipt-parser)](https://www.npmjs.com/package/jp-shopping-receipt-parser)
 [![CI](https://github.com/LimeIvy/shopping-receipt-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/LimeIvy/shopping-receipt-parser/actions/workflows/ci.yml)
 
 OCR and structured parsing for Japanese shopping receipts. Extract product names, line-item amounts, store names, purchase dates, and totals from receipt images as JSON or CSV.
+
+Designed specifically for Japanese-language receipts and Japanese yen (JPY). Product names may contain Latin letters and digits. Receipts in other languages or currencies are unsupported.
 
 [日本語のREADME](README.md)
 
@@ -19,13 +21,13 @@ OCR and structured parsing for Japanese shopping receipts. Extract product names
 ## Installation
 
 ```sh
-npm install shopping-receipt-parser
+npm install jp-shopping-receipt-parser
 ```
 
 ## Usage
 
 ```ts
-import { parseReceipt, toCSV } from 'shopping-receipt-parser';
+import { parseReceipt, toCSV } from 'jp-shopping-receipt-parser';
 
 const input = document.querySelector<HTMLInputElement>('input[type=file]');
 const file = input?.files?.[0];
@@ -47,12 +49,12 @@ Example result using fictional data:
 }
 ```
 
-For text that has already been recognized, use `parseReceiptText(text)` in a browser or Node.js 20+. Text-only users can omit the optional OCR dependency with `npm install --omit=optional shopping-receipt-parser`.
+For text that has already been recognized, use `parseReceiptText(text)` in a browser or Node.js 20+. Text-only users can omit the optional OCR dependency with `npm install --omit=optional jp-shopping-receipt-parser`.
 
 ## Advanced usage
 
 ```ts
-import { createReceiptParser } from 'shopping-receipt-parser';
+import { createReceiptParser } from 'jp-shopping-receipt-parser';
 
 const parser = createReceiptParser({ executionProvider: 'auto' });
 try {
@@ -75,6 +77,6 @@ This is an early release. Recognition can miss fields or produce incorrect resul
 
 ## Development and license
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for testing and local examples. Report issues via [GitHub Issues](https://github.com/LimeIvy/shopping-receipt-parser/issues) using fictional sample data.
+Run `npm ci`, `npm test` and `npm run dev` from a local clone to try the example. Report issues via [GitHub Issues](https://github.com/LimeIvy/shopping-receipt-parser/issues) using fictional sample data.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party models, libraries and dataset attribution.

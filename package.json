@@ -1,5 +1,5 @@
 {
-  "name": "shopping-receipt-parser",
+  "name": "jp-shopping-receipt-parser",
   "version": "0.1.0",
   "description": "Extract product names, prices, store names, dates and totals from Japanese shopping receipts in the browser",
   "author": "LimeIvy",
@@ -17,8 +17,6 @@
     "src",
     "README.md",
     "README.en.md",
-    "DEVELOPMENT.md",
-    "CHANGELOG.md",
     "example",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

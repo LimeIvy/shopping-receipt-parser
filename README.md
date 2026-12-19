@@ -1,10 +1,12 @@
-# shopping-receipt-parser
+# jp-shopping-receipt-parser
 
-[![npm version](https://img.shields.io/npm/v/shopping-receipt-parser)](https://www.npmjs.com/package/shopping-receipt-parser)
+[![npm version](https://img.shields.io/npm/v/jp-shopping-receipt-parser)](https://www.npmjs.com/package/jp-shopping-receipt-parser)
 [![CI](https://github.com/LimeIvy/shopping-receipt-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/LimeIvy/shopping-receipt-parser/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-日本の買い物レシートに特化したOCR・構造化パーサーです。レシート画像から商品名・明細金額・店名・購入日・支払合計を抽出し、JSONまたはCSVで返します。
+日本語の買い物レシートに特化したOCR・構造化パーサーです。レシート画像から商品名・明細金額・店名・購入日・支払合計を抽出し、JSONまたはCSVで返します。
+
+対象は日本語・日本円で記載されたレシートです。英数字を含む商品名も認識できます。海外のレシートや他言語・他通貨の解析は未対応です。
 
 [English README](README.en.md)
 
@@ -20,7 +22,7 @@
 ## インストール
 
 ```sh
-npm install shopping-receipt-parser
+npm install jp-shopping-receipt-parser
 ```
 
 ES Modules対応のブラウザアプリ（Vite、Reactなど）で利用できます。Node.js 20以上ではOCR済みテキストの解析機能を利用できます。
@@ -28,7 +30,7 @@ ES Modules対応のブラウザアプリ（Vite、Reactなど）で利用でき�
 ## 使い方
 
 ```ts
-import { parseReceipt, toCSV } from 'shopping-receipt-parser';
+import { parseReceipt, toCSV } from 'jp-shopping-receipt-parser';
 
 const input = document.querySelector<HTMLInputElement>('input[type=file]');
 const file = input?.files?.[0];
@@ -66,17 +68,17 @@ CSV出力例
 ## OCR済みテキストの解析
 
 ```ts
-import { parseReceiptText } from 'shopping-receipt-parser';
+import { parseReceiptText } from 'jp-shopping-receipt-parser';
 
 const receipt = parseReceiptText('サンプル商店\n2026/12/19\n牛乳 198\n合計 198');
 ```
 
-テキスト解析のみを使用する場合は `npm install --omit=optional shopping-receipt-parser` でONNX Runtime Webのインストールを省略できます。
+テキスト解析のみを使用する場合は `npm install --omit=optional jp-shopping-receipt-parser` でONNX Runtime Webのインストールを省略できます。
 
 ## 詳細設定
 
 ```ts
-import { createReceiptParser } from 'shopping-receipt-parser';
+import { createReceiptParser } from 'jp-shopping-receipt-parser';
 
 const parser = createReceiptParser({
   executionProvider: 'auto',
@@ -187,7 +189,7 @@ npm run dev
 
 ターミナルに表示された `Local` のURLを開くとサンプルが表示されます。既定は [http://localhost:8000/](http://localhost:8000/) です。ポート8000が使用中の場合はViteが別のポートを選択します。
 
-ブラウザ互換性テストと実画像評価の手順は [DEVELOPMENT.md](DEVELOPMENT.md) に記載しています。不具合報告や改善提案は [Issues](https://github.com/LimeIvy/shopping-receipt-parser/issues) へお願いします。再現用には架空のレシートデータをご利用ください。
+不具合報告や改善提案は [Issues](https://github.com/LimeIvy/shopping-receipt-parser/issues) へお願いします。再現用には架空のレシートデータをご利用ください。
 
 ## ライセンス
 
